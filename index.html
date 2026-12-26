@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor de ciberataques a municípios</title>
+<meta name="description" content="O que cada ataque digital causou às prefeituras, câmaras e órgãos municipais brasileiros desde 2022.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Mesma família visual de fecampagnucci.com e do maquinário urbano: fundo branco, fios no lugar de cartões, cor só com função. */
+:root{--tinta:#1a1919;--tinta-2:#5b5856;--fio:#dcd9d4;--trilho:#e4e1dc;--cinza:#f1f0ee;--azul:#0a2fe0;--pad:max(5vw,20px);--largura:1240px;--margem:max(var(--pad),calc((100vw - var(--largura))/2 + var(--pad)));color-scheme:light}
+*,*::before{box-sizing:border-box}
+*{min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;background:#fff;color:var(--tinta);font:400 18px/1.6 Figtree,system-ui,sans-serif}
+h1,h2,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
+h1,h2{font-weight:500;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(25px,2.4vw,32px)}
+a{color:var(--azul);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.sub{margin-top:8px;max-width:42em;color:var(--tinta-2);font-size:17px;line-height:1.5}
+.ponto{flex:none;display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c)}
+
+.abre{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:40px clamp(32px,6vw,96px);padding:clamp(44px,6vw,88px) var(--margem);background:var(--tinta);color:#fff}
+.casa{display:inline-block;margin-bottom:clamp(24px,3vw,40px);padding:6px 0;color:#fff;font-size:21px;font-weight:700;letter-spacing:-.01em;text-decoration:none;background:linear-gradient(#ff5a00,#ff5a00) 0 100%/0 3px no-repeat;transition:background-size .2s}
+.casa:hover{background-size:100% 3px}
+.abre :focus-visible{outline-color:#fff}
+.abre h1{font-size:clamp(42px,6vw,80px);line-height:1.02;letter-spacing:-.03em}
+.abre p{margin-top:clamp(20px,2.4vw,32px);max-width:34em;font-size:clamp(18px,1.6vw,21px);line-height:1.5}
+.abre .fina{margin-top:16px;font-size:15px}
+.trama{display:grid;grid-template-columns:repeat(17,1fr);gap:clamp(4px,.55vw,8px)}
+.trama i{aspect-ratio:1;border-radius:50%;background:var(--c)}
+.trama i.onda{background:none;border:2px solid var(--c)}
+.trama i:hover{outline:2px solid #fff;outline-offset:2px}
+.abre figcaption{margin-top:16px;font-size:15px;line-height:1.5}
+figure{margin:0}
+
+main{display:flex;flex-direction:column;gap:clamp(48px,6vw,80px);max-width:var(--largura);margin:0 auto;padding:clamp(40px,5vw,64px) var(--pad) clamp(56px,7vw,96px)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.nums li{padding-top:14px;border-top:2px solid var(--tinta);font-size:15px;line-height:1.5;color:var(--tinta-2)}
+.nums b{display:block;color:var(--tinta);font-size:17px;font-weight:600}
+.nums strong{display:block;margin:4px 0 6px;color:var(--tinta);font-size:clamp(30px,3vw,38px);font-weight:500;line-height:1.15;letter-spacing:-.02em}
+
+.filtros{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:16px 20px;margin-top:24px}
+.campo{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600}
+.campo input,.campo select{width:100%;height:48px;padding:0 12px;border:2px solid var(--tinta);border-radius:0;background:#fff;font-size:16px;font-weight:400}
+.estado{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;min-height:44px;margin-top:12px;font-size:16px;color:var(--tinta-2)}
+.limpar{min-height:40px;padding:0;border:0;background:none;color:var(--azul);text-decoration:underline;text-underline-offset:.18em}
+
+.painel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px clamp(32px,5vw,72px);align-items:start;margin-top:12px;padding-top:28px;border-top:2px solid var(--tinta)}
+.mapa svg{display:block;width:100%;height:auto}
+.mapa path{fill:var(--cinza);stroke:#fff;stroke-width:1.1}
+.mapa circle{cursor:pointer;stroke:#fff;stroke-width:.7}
+.mapa circle.onda{fill:#fff;stroke:var(--c);stroke-width:1.3}
+.mapa circle:hover,.mapa circle:focus{stroke:var(--tinta);stroke-width:1.6;outline:0}
+.chave{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:10px;font-size:15px;color:var(--tinta-2)}
+.chave span{display:inline-flex;align-items:center;gap:8px}
+.chave i{width:12px;height:12px;border-radius:50%;background:var(--tinta-2)}
+.chave i.onda{background:#fff;border:2px solid var(--tinta-2)}
+h3{margin:0 0 6px;font-size:20px;font-weight:600;line-height:1.3}
+.efeitos button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-height:52px;padding:9px 8px;margin-inline:-8px;width:calc(100% + 16px);border:0;background:none;text-align:left;font-size:17px;line-height:1.35}
+.efeitos button:hover,.efeitos [aria-pressed=true]{background:var(--cinza)}
+.efeitos [aria-pressed=true]{font-weight:600}
+.efeitos small{grid-column:2/4;height:8px;background:none}
+.efeitos small i{display:block;height:100%;min-width:2px;background:var(--c)}
+.efeitos .n{font-variant-numeric:tabular-nums}
+.efeitos.um button[aria-pressed=false]{opacity:.5}
+.anos{display:flex;align-items:flex-end;gap:clamp(8px,1.6vw,20px);margin-top:14px}
+.anos li{flex:1;text-align:center;font-size:15px;line-height:1.6;color:var(--tinta-2)}
+.anos b{display:block;color:var(--tinta);font-weight:600}
+.anos span{display:flex;flex-direction:column-reverse;gap:2px}
+.anos i{display:block;background:var(--c)}
+.bloco+.bloco{margin-top:36px}
+
+.barras{margin-top:18px}
+.barras li{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 120px;gap:4px 14px;align-items:center;padding:7px 0;font-size:16px;line-height:1.4}
+.barras small{color:var(--tinta-2);font-size:15px}
+.barras i{display:block;height:14px;background:#e6002e}
+.barras b{text-align:right;font-weight:400;font-size:15px;font-variant-numeric:tabular-nums}
+
+.casos{width:100%;margin-top:20px;border-collapse:collapse;border-top:2px solid var(--tinta);font-size:15px;line-height:1.5}
+.casos th{padding:12px 24px 12px 0;border-bottom:1px solid var(--fio);text-align:left;font-weight:600;vertical-align:bottom}
+.casos th button{padding:0;border:0;background:none;font-weight:600;text-align:left}
+.casos th button:hover{text-decoration:underline;text-underline-offset:.2em}
+.casos td{padding:20px 24px 20px 0;border-bottom:1px solid var(--fio);vertical-align:top;color:var(--tinta-2)}
+.casos td:last-child,.casos th:last-child{padding-right:0}
+.casos .q{width:118px;color:var(--tinta);font-weight:600}
+.casos .o{color:var(--tinta)}
+.casos .o b{display:block;font-size:20px;font-weight:500;line-height:1.35}
+.casos .o p{margin-top:4px;font-size:16px;line-height:1.5;max-width:36em}
+.casos .e{width:215px}
+.casos .e span:first-child{display:flex;gap:8px;align-items:baseline;color:var(--tinta)}
+.casos .v{width:126px;text-align:right;color:var(--tinta);font-variant-numeric:tabular-nums;white-space:nowrap}
+.casos .f{width:178px;overflow-wrap:anywhere}
+.casos .f a{display:block}
+.nota{margin-top:4px;font-size:15px}
+.vazio{padding:28px 0;color:var(--tinta-2)}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:8px 24px;border:2px solid var(--tinta);border-radius:99px;background:var(--tinta);color:#fff;font-size:16px;font-weight:600;text-decoration:none}
+.btn:hover{background:var(--azul);border-color:var(--azul);color:#fff}
+.btn.contorno{background:none;color:var(--tinta)}
+.btn.contorno:hover{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.como{padding:clamp(40px,5vw,68px) var(--margem);background:var(--cinza)}
+.como div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(28px,4vw,56px);margin-top:24px}
+.como p{font-size:16px;line-height:1.55}
+.como p b{display:block;font-weight:600}
+.pe{padding:56px var(--margem);background:var(--tinta);color:#fff;font-size:17px}
+.pe>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px}
+.pe a{color:inherit}.pe :focus-visible{outline-color:#fff}
+.pe .nome{font-size:21px;font-weight:700;letter-spacing:-.01em}.pe .nome a{text-decoration:none}
+.pe ul{display:flex;flex-wrap:wrap;gap:8px 26px}.pe li a{display:block;padding:6px 0}
+.pe .lic{grid-column:1/-1;font-size:15px;color:#c9c5c0}
+.dica{position:fixed;z-index:9;pointer-events:none;width:max-content;max-width:min(320px,calc(100vw - 24px));padding:12px 14px;border:2px solid var(--tinta);background:#fff;color:var(--tinta);font-size:15px;line-height:1.45}
+.dica b{display:block;font-size:17px;font-weight:600}
+.dica span{color:var(--tinta-2)}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:1000px){.nums,.como div{grid-template-columns:repeat(2,minmax(0,1fr))}.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.filtros .busca{grid-column:1/-1}}
+@media(max-width:820px){
+.abre,.painel{grid-template-columns:minmax(0,1fr)}.trama{grid-template-columns:repeat(20,1fr)}
+.como div,.pe>div{grid-template-columns:minmax(0,1fr)}
+.barras li{grid-template-columns:minmax(0,1fr) auto}.barras li>span:nth-child(2){grid-column:1/-1;grid-row:2}
+.casos thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.casos,.casos tbody{display:block}.casos tr{display:grid;gap:6px;padding:20px 0;border-bottom:1px solid var(--fio)}
+.casos td{display:block;padding:0;border:0;width:auto!important;text-align:left!important}.casos td:empty{display:none}
+.casos .v::before{content:"Desviado: "}.casos .f a{display:inline;margin-right:12px}}
+@media(max-width:480px){.nums{gap:24px 18px}}
+</style>
+</head>
+<body>
+<header class="abre">
+<div><a class="casa" href="https://fecampagnucci.com/">Fernanda Campagnucci</a><h1>O que acontece quando uma cidade é atacada?</h1>
+<p>Contas esvaziadas, sistemas fora do ar, sites trocados por propaganda de apostas. Este monitor reúne os ataques digitais noticiados contra prefeituras, câmaras e órgãos municipais desde 2022 e mostra o que cada um causou.</p>
+<p class="fina" id="atualizado"></p></div>
+<figure><div class="trama" id="trama" aria-hidden="true"></div><figcaption id="tramaleg"></figcaption></figure>
+</header>
+<main>
+<ul class="nums" id="nums" aria-label="Números gerais"></ul>
+<section aria-labelledby="t-mapa"><h2 id="t-mapa">Onde foi e o que causou</h2>
+<div class="filtros">
+<label class="campo busca">Buscar<input id="q" type="search" placeholder="cidade, órgão ou assunto"></label>
+<label class="campo">Ano<select id="ano"><option value="">Todos</option></select></label>
+<label class="campo">Estado<select id="uf"><option value="">Todos</option></select></label>
+<label class="campo">Método<select id="metodo"><option value="">Todos</option></select></label>
+<label class="campo">Órgão<select id="esfera"><option value="">Todos</option></select></label>
+</div>
+<div class="estado"><span id="estado" role="status"></span><button class="limpar" id="limpar" type="button" hidden>Limpar filtros</button></div>
+<div class="painel">
+<div class="mapa"><svg id="mapa" viewBox="0 0 390 396" role="group" aria-label="Mapa do Brasil com as cidades atacadas, coloridas pelo efeito do ataque"></svg>
+<div class="chave"><span><i></i>ataque a uma cidade</span><span><i class="onda"></i>parte de uma onda, com várias cidades de uma vez</span></div>
+<p class="sub nota" id="mapanota"></p></div>
+<div><div class="bloco"><h3>Efeito na cidade</h3><div class="efeitos" id="efeitos"></div></div>
+<div class="bloco"><h3>Registros por ano</h3><ol class="anos" id="anos"></ol></div></div>
+</div></section>
+<section aria-labelledby="t-desvio"><h2 id="t-desvio">Os maiores desvios</h2><p class="sub">Os dez maiores valores noticiados, em todo o período. Parte do dinheiro pode ter sido bloqueada ou devolvida depois.</p><ol class="barras" id="barras"></ol></section>
+<section aria-labelledby="t-casos"><h2 id="t-casos">Todos os casos</h2><p class="sub">A lista segue os filtros escolhidos acima. Cada caso leva à fonte.</p>
+<table class="casos"><thead><tr><th><button data-k="data" type="button">Data</button></th><th><button data-k="municipio" type="button">Cidade e o que aconteceu</button></th><th><button data-k="efeito" type="button">Efeito e método</button></th><th style="text-align:right"><button data-k="valor_desviado_rs" type="button">Desviado (R$)</button></th><th>Fonte</th></tr></thead><tbody id="corpo"></tbody></table>
+<p class="vazio" id="vazio" hidden>Nenhum caso com esses filtros.</p>
+<div class="acoes"><button class="btn" id="mais" type="button">Mostrar mais</button><a class="btn contorno" id="csv" href="dados/casos.csv" download="ciberataques_municipios.csv">Baixar os dados (CSV)</a></div></section>
+</main>
+<section class="como" aria-labelledby="t-como"><h2 id="t-como">Como ler estes dados</h2><div>
+<p><b>Só o que veio a público</b>O levantamento parte de notícias e notas oficiais. Muitos ataques nunca são divulgados, e a cobertura de 2025 e 2026 é mais completa que a dos anos anteriores.</p>
+<p><b>Um efeito por caso</b>Vale o mais grave noticiado. Quando só o grupo criminoso afirma o ataque, o caso aparece como alegado, sem confirmação do órgão.</p>
+<p><b>Ransomware em sentido amplo</b>Inclui a extorsão por grupos criminosos com ou sem bloqueio de sistemas. Entram também os casos em que o grupo só anuncia ter roubado dados.</p>
+<p><b>Ondas contam uma vez</b>Um ataque que atinge várias cidades juntas é um registro só. Nem todas as cidades atingidas em ondas foram nomeadas, e as que faltam não aparecem no mapa.</p>
+</div></section>
+<footer class="pe"><div>
+<div><p class="nome"><a href="https://fecampagnucci.com/">Fernanda Campagnucci</a></p><p>Governança de dados e infraestruturas públicas digitais</p></div>
+<ul>
+<li><a href="https://www.instagram.com/fecampagnucci/" rel="me">Instagram</a></li>
+<li><a href="https://bsky.app/profile/fecampa.bsky.social" rel="me">Bluesky</a></li>
+<li><a href="https://www.linkedin.com/in/fernandacampagnucci/" rel="me">LinkedIn</a></li>
+<li><a href="https://fecampagnucci.com/blog/rss/">RSS</a></li>
+</ul>
+<p class="lic">Exceto quando indicado, o conteúdo e os dados deste monitor estão sob uma <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" rel="license">licença Creative Commons – CC-BY</a>.</p>
+</div></footer>
+<div class="dica" id="dica" hidden></div>
+<script>
+(function(){
+var COR={"Dinheiro desviado":["#e6002e","#ff4d6a"],"Serviço fora do ar":["#0a2fe0","#6f8bff"],"Site ou canal adulterado":["#ffb000","#ffb000"],"Dados expostos":["#00968f","#2cc4bb"],"Ataque contido":["#5b5856","#ffffff"],"Efeito não informado":["#b9b4ae","#8a8580"]};
+var ORDEM=Object.keys(COR),D=[],UFS=[],efeito='',limite=20,ordK='data',ordD=-1,MES='jan fev mar abr mai jun jul ago set out nov dez'.split(' ');
+var K=Math.cos(15*Math.PI/180);function P(a,b){return[(a+74.5)*K*10,(5.5-b)*10]}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function lim(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function fmt(n){return Number(n).toLocaleString('pt-BR',{maximumFractionDigits:0})}
+function mi(n){return n>=1e6?'R$ '+(n/1e6).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' mi':'R$ '+fmt(n/1e3)+' mil'}
+function soma(R,k,p){return R.reduce(function(s,d){return s+(+d[k]||p||0)},0)}
+function data(s){return s.replace(/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?/,function(_,a,m,d){return d?d+'/'+m+'/'+a:m?MES[m-1]+'/'+a:a})}
+function lugar(d){return /^[A-Z]{2}$/.test(d.uf)&&!/\d+ (municípios|prefeituras)|\)/.test(d.municipio)?d.municipio+' ('+d.uf+')':d.municipio}
+function metodo(d){return(d.metodo=='Não informado'?'método não informado':d.metodo)+(d.via_fornecedor?', via fornecedor':'')}
+function hosp(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'fonte'}}
+function dica(el,html){function m(e){var t=$('dica');t.innerHTML=html;t.hidden=false;var b=el.getBoundingClientRect(),x=e.clientX||b.right,y=e.clientY||b.bottom;
+ t.style.left=Math.max(12,Math.min(x+14,innerWidth-t.offsetWidth-12))+'px';t.style.top=(y+16+t.offsetHeight>innerHeight?Math.max(8,y-t.offsetHeight-12):y+16)+'px'}
+ ['mousemove','click','focus'].forEach(function(v){el.addEventListener(v,m)});['mouseleave','blur'].forEach(function(v){el.addEventListener(v,function(){$('dica').hidden=true})})}
+function resumo(d,nome){return '<b>'+esc(nome||lugar(d))+'</b>'+esc(d.efeito)+(d.confirmacao!='Confirmado'?' (alegado, sem confirmação)':'')+(+d.valor_desviado_rs?': R$ '+fmt(d.valor_desviado_rs):'')+'<br><span>'+esc(data(d.data))+'. '+esc(d.impacto)+'</span>'}
+function csv(t){var r=[],l=[],c='',q=false,i=0;t=t.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');for(;i<t.length;i++){var x=t[i];if(q){if(x=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=x}else if(x=='"')q=true;else if(x==','){l.push(c);c=''}else if(x=='\n'){l.push(c);r.push(l);l=[];c=''}else c+=x}
+ if(c||l.length){l.push(c);r.push(l)}var h=r.shift();return r.filter(function(l){return l.length>1}).map(function(l){var o={};h.forEach(function(k,j){o[k]=(l[j]||'').trim()});return o})}
+function baixa(u,tipo){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(u+': '+r.status);return r[tipo]()})}
+Promise.all([baixa('dados/casos.csv','text'),baixa('dados/coordenadas.json','json'),baixa('dados/estados.json','json'),baixa('dados/info.json','json')]).then(function(x){
+ D=csv(x[0]);UFS=x[2];
+ D.forEach(function(d){d.pts=d.cidades_mapa.split(/\s*;\s*/).filter(Boolean).map(function(n){var c=x[1][n],b=n.lastIndexOf('/');if(!c){console.warn('Cidade sem coordenada: '+n+' (caso '+d.id+')');return null}return[c[0],c[1],n.slice(0,b),n.slice(b+1)]}).filter(Boolean)});
+ $('atualizado').textContent='Dados atualizados em '+data(x[3].atualizado_em);inicia()}).catch(function(e){console.error(e);$('estado').textContent='Não foi possível carregar os dados. Recarregue a página em alguns instantes.'});
+function inicia(){
+var CRON=D.slice().sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:0});
+CRON.forEach(function(d){var i=document.createElement('i');i.style.setProperty('--c',COR[d.efeito][1]);if(d.alcance=='Onda')i.className='onda';dica(i,resumo(d));$('trama').appendChild(i)});
+$('tramaleg').textContent='Cada ponto é um registro, do mais antigo ao mais recente. Vermelho é dinheiro desviado; azul, serviço fora do ar; amarelo, site ou canal adulterado.';
+var on=D.filter(function(d){return d.alcance=='Onda'}),cv=D.filter(function(d){return +d.valor_desviado_rs}),rec=D.filter(function(d){return +d.valor_recuperado_rs});
+$('nums').innerHTML=[['Registros',D.length,(D.length-on.length)+' casos individuais e '+on.length+' ondas'],['Cidades e órgãos atingidos',soma(D,'n_municipios',1),soma(on,'n_municipios',1)+' deles em ondas; há cidades atacadas mais de uma vez'],['Dinheiro desviado',mi(soma(cv,'valor_desviado_rs')),'em '+cv.length+' casos com valor informado'],['Dinheiro recuperado',mi(soma(rec,'valor_recuperado_rs')),'em '+rec.length+' casos em que a fonte diz quanto voltou']].map(function(x){return '<li><b>'+x[0]+'</b><strong>'+x[1]+'</strong>'+x[2]+'</li>'}).join('');
+var top=cv.slice().sort(function(a,b){return b.valor_desviado_rs-a.valor_desviado_rs}).slice(0,10);
+$('barras').innerHTML=top.map(function(d){return '<li><span>'+esc(lugar(d))+' <small>'+esc(d.ano)+'</small></span><span><i style="width:'+(d.valor_desviado_rs/top[0].valor_desviado_rs*100)+'%"></i></span><b>'+mi(+d.valor_desviado_rs)+'</b></li>'}).join('');
+Array.prototype.forEach.call($('barras').children,function(li,i){dica(li,resumo(top[i]))});
+['ano','uf','metodo','esfera'].forEach(function(k){Array.from(new Set(D.map(function(d){return d[k]}))).filter(function(v){return v&&(k!='uf'||v.length==2)}).sort(function(a,b){return k=='ano'?b-a:a.localeCompare(b)}).forEach(function(v){$(k).add(new Option(v,v))});$(k).addEventListener('change',muda)});
+$('q').addEventListener('input',muda);
+function muda(){limite=20;render()}
+function base(){var q=lim($('q').value.trim());return D.filter(function(d){return['ano','metodo','esfera'].every(function(k){var v=$(k).value;return !v||d[k]==v})&&(!$('uf').value||d.uf==$('uf').value||d.pts.some(function(p){return p[3]==$('uf').value}))&&(!q||lim([d.municipio,d.orgao,d.impacto,d.pts.map(function(p){return p[2]}).join(' ')].join(' ')).indexOf(q)>-1)})}
+function mapa(R){var svg=$('mapa'),NS=svg.namespaceURI,visto={},n=0,u=$('uf').value;svg.innerHTML=UFS.map(function(p){return '<path d="'+p+'"/>'}).join('');
+ R.slice().sort(function(a,b){return(a.alcance=='Onda'?0:1)-(b.alcance=='Onda'?0:1)}).forEach(function(d){d.pts.forEach(function(p){if(u&&p[3]!=u)return;var xy=P(p[0],p[1]),c=p[2]+p[3],k=visto[c]=(visto[c]||0)+1,r=k>1?3.4*Math.sqrt(k-1):0,g=k*2.4,o=d.alcance=='Onda',e=document.createElementNS(NS,'circle');n++;
+  e.setAttribute('cx',(xy[0]+r*Math.cos(g)).toFixed(1));e.setAttribute('cy',(xy[1]+r*Math.sin(g)).toFixed(1));e.setAttribute('r',o?2.5:3.7);if(o)e.setAttribute('class','onda');else e.setAttribute('fill',COR[d.efeito][0]);e.style.setProperty('--c',COR[d.efeito][0]);
+  dica(e,resumo(d,p[2]+' ('+p[3]+')'));svg.appendChild(e)})});
+ var falta=u?0:R.reduce(function(s,d){return s+Math.max(0,(+d.n_municipios||1)-d.pts.length)},0);
+ $('mapanota').textContent=fmt(n)+(n==1?' ponto':' pontos')+' no mapa.'+(falta?' Outras '+falta+' cidades ou órgãos atingidos em ondas não foram nomeados nas fontes.':'')}
+function render(){var B=base(),R=efeito?B.filter(function(d){return d.efeito==efeito}):B;
+ var ct={},mx=1;ORDEM.forEach(function(e){ct[e]=B.filter(function(d){return d.efeito==e}).length;mx=Math.max(mx,ct[e])});
+ var E=$('efeitos');E.className='efeitos'+(efeito?' um':'');E.innerHTML=ORDEM.map(function(e){return '<button type="button" aria-pressed="'+(e==efeito)+'" data-e="'+e+'" style="--c:'+COR[e][0]+'"><span class="ponto"></span><span>'+e+'</span><span class="n">'+ct[e]+'</span><small>'+(ct[e]?'<i style="width:'+ct[e]/mx*100+'%"></i>':'')+'</small></button>'}).join('');
+ Array.prototype.forEach.call(E.children,function(b){b.onclick=function(){var e=b.getAttribute('data-e');efeito=efeito==e?'':e;muda();var n=E.querySelector('[data-e="'+e+'"]');if(n)n.focus()}});
+ var A=Array.from(new Set(D.map(function(d){return d.ano}))).sort(),tt=A.map(function(a){return R.filter(function(d){return d.ano==a}).length}),mt=Math.max.apply(0,tt.concat(1));
+ $('anos').innerHTML=A.map(function(a,i){return '<li><b>'+tt[i]+'</b><span>'+ORDEM.map(function(e){var v=R.filter(function(d){return d.ano==a&&d.efeito==e}).length;return v?'<i data-t="'+e+': '+v+' em '+a+'" style="--c:'+COR[e][0]+';height:'+Math.max(2,v/mt*150)+'px"></i>':''}).join('')+'</span>'+a+'</li>'}).join('');
+ Array.prototype.forEach.call($('anos').querySelectorAll('i'),function(i){dica(i,i.getAttribute('data-t'))});
+ mapa(R);
+ var filtrado=efeito||['q','ano','uf','metodo','esfera'].some(function(i){return $(i).value});
+ $('estado').textContent=filtrado?R.length+' de '+D.length+' registros':'Mostrando os '+D.length+' registros. Clique em um efeito para isolar.';$('limpar').hidden=!filtrado;
+ var L=R.slice().sort(function(x,y){var a=x[ordK],b=y[ordK];if(ordK=='valor_desviado_rs'){a=+a||0;b=+b||0;return(a-b)*ordD}return a.localeCompare(b)*ordD});
+ $('corpo').innerHTML=L.slice(0,limite).map(function(d){return '<tr><td class="q">'+esc(data(d.data))+'</td><td class="o"><b>'+esc(lugar(d))+'</b>'+esc(d.orgao=='Vários'?'Vários órgãos':d.orgao)+(d.alcance=='Onda'?', onda com '+esc(d.n_municipios)+' cidades ou órgãos':'')+'<p>'+esc(d.impacto)+'</p></td><td class="e"><span><i class="ponto" style="--c:'+COR[d.efeito][0]+'"></i>'+esc(d.efeito)+'</span>'+esc(metodo(d))+(d.confirmacao!='Confirmado'?'<br>alegado, sem confirmação do órgão':'')+(/^Exposição/.test(d.dados_pessoais)?'<br>dados pessoais: '+esc(d.dados_pessoais.toLowerCase()):'')+'</td><td class="v">'+(+d.valor_desviado_rs?fmt(d.valor_desviado_rs):'')+'</td><td class="f">'+[d.fonte_principal].concat(d.fonte_complementar.split(/\s*;\s*/)).filter(function(u){return /^https?:/.test(u)}).slice(0,2).map(function(u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(hosp(u))+'</a>'}).join('')+'</td></tr>'}).join('');
+ $('vazio').hidden=!!L.length;$('mais').hidden=L.length<=limite}
+$('mais').onclick=function(){limite+=40;render()};
+$('limpar').onclick=function(){['q','ano','uf','metodo','esfera'].forEach(function(i){$(i).value=''});efeito='';muda();$('q').focus()};
+Array.prototype.forEach.call(document.querySelectorAll('[data-k]'),function(b){b.onclick=function(){var k=b.getAttribute('data-k');ordD=ordK==k?-ordD:k=='municipio'||k=='efeito'?1:-1;ordK=k;Array.prototype.forEach.call(document.querySelectorAll('.casos th'),function(t){t.removeAttribute('aria-sort')});b.parentNode.setAttribute('aria-sort',ordD>0?'ascending':'descending');render()}});
+render();
+}
+})();
+</script>
+</body>
+</html>
