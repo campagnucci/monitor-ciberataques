@@ -1,4 +1,4 @@
-# Monitor de ciberataques a municípios
+# Monitor de ciberataques em municípios
 
 Painel com os ataques digitais noticiados contra prefeituras, câmaras e órgãos municipais brasileiros desde 2022, organizados pelo efeito que causaram na cidade.
 
