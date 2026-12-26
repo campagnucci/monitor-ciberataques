@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap" rel="stylesheet">
 <style>
 /* Mesma família visual de fecampagnucci.com e do maquinário urbano: fundo branco, fios no lugar de cartões, cor só com função. */
-:root{--tinta:#1a1919;--tinta-2:#5b5856;--fio:#dcd9d4;--trilho:#e4e1dc;--cinza:#f1f0ee;--azul:#0a2fe0;--pad:max(5vw,20px);--largura:1240px;--margem:max(var(--pad),calc((100vw - var(--largura))/2 + var(--pad)));color-scheme:light}
+:root{--tinta:#1a1919;--tinta-2:#5b5856;--fio:#dcd9d4;--trilho:#e4e1dc;--cinza:#f1f0ee;--azul:#0a2fe0;--pad:clamp(20px,5vw,64px);--largura:1400px;--margem:max(var(--pad),calc((100vw - var(--largura))/2 + var(--pad)));color-scheme:light}
 *,*::before{box-sizing:border-box}
 *{min-width:0}
 [hidden]{display:none!important}
@@ -26,14 +26,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .sub{margin-top:8px;max-width:42em;color:var(--tinta-2);font-size:17px;line-height:1.5}
 .ponto{flex:none;display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c)}
 
-.abre{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:40px clamp(32px,6vw,96px);padding:22px var(--margem) clamp(44px,6vw,88px);background:var(--tinta);color:#fff}
+.abre{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:40px clamp(32px,5vw,80px);padding:22px var(--margem) clamp(44px,6vw,88px);background:var(--tinta);color:#fff}
 .barra{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 32px}
 .barra a{padding:8px 0;color:#fff;text-decoration:none;background:linear-gradient(#ff5a00,#ff5a00) 0 88%/0 3px no-repeat;transition:background-size .2s}
 .barra a:hover{background-size:100% 3px}
 .marca{font-size:21px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
 .volta{font-size:17px}
 .abre :focus-visible{outline-color:#fff}
-.abre h1{font-size:clamp(42px,6vw,80px);line-height:1.02;letter-spacing:-.03em}
+.abre h1{font-size:clamp(38px,5.4vw,80px);line-height:1.02;letter-spacing:-.03em}
 .abre p{margin-top:clamp(20px,2.4vw,32px);max-width:34em;font-size:clamp(18px,1.6vw,21px);line-height:1.5}
 .abre .fina{margin-top:16px;font-size:15px}
 .trama{display:grid;grid-template-columns:repeat(17,1fr);gap:clamp(4px,.55vw,8px)}
