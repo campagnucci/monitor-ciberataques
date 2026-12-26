@@ -204,7 +204,7 @@ function dica(el,html){function m(e){var t=$('dica');t.innerHTML=html;t.hidden=f
 function resumo(d,nome){return '<b>'+esc(nome||lugar(d))+'</b>'+esc(d.efeito)+(d.confirmacao!='Confirmado'?' (alegado, sem confirmação)':'')+(+d.valor_desviado_rs?': R$ '+fmt(d.valor_desviado_rs):'')+'<br><span>'+esc(data(d.data))+'. '+esc(d.impacto)+'</span>'}
 function csv(t){var r=[],l=[],c='',q=false,i=0;t=t.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');for(;i<t.length;i++){var x=t[i];if(q){if(x=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=x}else if(x=='"')q=true;else if(x==','){l.push(c);c=''}else if(x=='\n'){l.push(c);r.push(l);l=[];c=''}else c+=x}
  if(c||l.length){l.push(c);r.push(l)}var h=r.shift();return r.filter(function(l){return l.length>1}).map(function(l){var o={};h.forEach(function(k,j){o[k]=(l[j]||'').trim()});return o})}
-function baixa(u,tipo){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(u+': '+r.status);return r[tipo]()})}
+function baixa(u,tipo,n){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(u+': '+r.status);return r[tipo]()}).catch(function(e){if(n>2)throw e;return new Promise(function(ok){setTimeout(ok,700*(n||1))}).then(function(){return baixa(u,tipo,(n||1)+1)})})}
 Promise.all([baixa('dados/casos.csv','text'),baixa('dados/coordenadas.json','json'),baixa('dados/estados.json','json'),baixa('dados/info.json','json')]).then(function(x){
  D=csv(x[0]);UFS=x[2];
  D.forEach(function(d){d.pts=d.cidades_mapa.split(/\s*;\s*/).filter(Boolean).map(function(n){var c=x[1][n],b=n.lastIndexOf('/');if(!c){console.warn('Cidade sem coordenada: '+n+' (caso '+d.id+')');return null}return[c[0],c[1],n.slice(0,b),n.slice(b+1)]}).filter(Boolean)});
